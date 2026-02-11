@@ -8,3 +8,4 @@ passlib[bcrypt]
 pydantic-settings
 pytest
 httpx
+psycopg2-binary
