@@ -8,6 +8,8 @@ class UserCreate(BaseModel):
     password: str
 
 
+from pydantic import BaseModel, ConfigDict
+
 class UserResponse(BaseModel):
     id: int
     email: EmailStr
@@ -15,8 +17,7 @@ class UserResponse(BaseModel):
     is_active: bool
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
         
 class Token(BaseModel):

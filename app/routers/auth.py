@@ -7,32 +7,33 @@ from app.models.user import User
 from app.schemas.user import UserCreate, UserResponse
 from app.core.security import hash_password, verify_password, create_access_token
 from app.schemas.user import Token
-
+from fastapi.security import OAuth2PasswordRequestForm
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
-
-@router.post("/register", response_model=UserResponse)
+@router.post(
+    "/register",
+    response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED
+)
 async def register(
     user_data: UserCreate,
     db: AsyncSession = Depends(get_db)
 ):
-    # Проверяем уникальность email
+    # проверка существования
     result = await db.execute(
         select(User).where(User.email == user_data.email)
     )
     existing_user = result.scalar_one_or_none()
 
     if existing_user:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Email already registered"
-        )
+        raise HTTPException(status_code=400, detail="User already exists")
 
-    # Создаём пользователя
+    hashed_password = hash_password(user_data.password)
+
     new_user = User(
         email=user_data.email,
-        hashed_password=hash_password(user_data.password),
+        hashed_password=hashed_password
     )
 
     db.add(new_user)
@@ -41,18 +42,21 @@ async def register(
 
     return new_user
 
+
+
+
 @router.post("/login", response_model=Token)
 async def login(
-    user_data: UserCreate,
+    form_data: OAuth2PasswordRequestForm = Depends(),
     db: AsyncSession = Depends(get_db)
 ):
     result = await db.execute(
-        select(User).where(User.email == user_data.email)
+        select(User).where(User.email == form_data.username)
     )
     user = result.scalar_one_or_none()
 
     if not user or not verify_password(
-        user_data.password,
+        form_data.password,
         user.hashed_password
     ):
         raise HTTPException(
@@ -68,3 +72,30 @@ async def login(
         "access_token": access_token,
         "token_type": "bearer"
     }
+# @router.post("/login", response_model=Token)
+# async def login(
+#     form_data: OAuth2PasswordRequestForm = Depends(),
+#     db: AsyncSession = Depends(get_db)
+# ):
+#     result = await db.execute(
+#         select(User).where(User.email == form_data.username)
+#     )
+#     user = result.scalar_one_or_none()
+
+#     if not user or not verify_password(
+#         form_data.password,
+#         user.hashed_password
+#     ):
+#         raise HTTPException(
+#             status_code=status.HTTP_401_UNAUTHORIZED,
+#             detail="Invalid email or password"
+#         )
+
+#     access_token = create_access_token(
+#         {"sub": str(user.id)}
+#     )
+
+#     return {
+#         "access_token": access_token,
+#         "token_type": "bearer"
+#     }

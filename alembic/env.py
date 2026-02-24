@@ -1,10 +1,11 @@
 from logging.config import fileConfig
-
+from app.models.movie import Movie
 from sqlalchemy import engine_from_config, pool
 from alembic import context
 from app.models import user  
 from app.database import Base
 from app.config import settings
+from app.models.ticket import Ticket
 
 config = context.config
 
