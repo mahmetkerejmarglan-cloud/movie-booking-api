@@ -4,8 +4,12 @@ sqlalchemy[asyncio]
 asyncpg
 alembic
 python-jose
-passlib[bcrypt]
+
 pydantic-settings
 pytest
 httpx
 psycopg2-binary
+email-validator
+python-multipart
+passlib[bcrypt]==1.7.4
+bcrypt==3.2.2
